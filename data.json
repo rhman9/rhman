@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796595594687,
+ "updatedAt": 1796595701865,
  "song": {
   "file": "media/song-mxceccvg.mp3",
   "title": "موسيقى"
@@ -33,20 +33,6 @@
    "afterImg": "",
    "createdAt": 1796573003640,
    "updatedAt": 1796573045006
-  },
-  {
-   "id": "amxcemj8l1utk",
-   "name": "اعاده تنضيم",
-   "date": "2026-12-07",
-   "hours": 0,
-   "status": "wip",
-   "problem": "",
-   "action": "",
-   "result": "",
-   "beforeImg": "media/amxcemj8l1utk-b-mxcemja1.jpg",
-   "afterImg": "media/amxcemj8l1utk-a-mxcemmok.jpg",
-   "createdAt": 1796595594687,
-   "updatedAt": 1796595594687
   }
  ]
 }
