@@ -98,6 +98,21 @@ h1{margin:0;font-size:clamp(1.5rem,1.1rem + 2vw,2.2rem);line-height:1.25;font-we
 .facts dt{color:var(--muted)} .facts dd{margin:0;font-weight:600;text-align:left;min-width:0}
 .none{color:var(--muted);font-size:13px;margin:0}
 
+/* daily chart */
+.ph-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.ph-h h2{margin:0}
+.wk{display:flex;align-items:center;gap:6px}
+.wk .rng{font-size:12px;color:var(--muted)}
+.bars.daily .bar{max-width:34px;transform-origin:bottom;animation:grow .6s ease-out both;transition:height .4s}
+.bars.daily .bar.g{background:var(--done)} .bars.daily .bar.o{background:var(--wip)} .bars.daily .bar.r{background:var(--danger)}
+.bars.daily .col.today{background:var(--accent-soft);border-radius:6px 6px 0 0}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.labels.dl span{direction:rtl;font:500 11px/1.3 var(--font)}
+.labels.dl span small{display:block;font:500 10px var(--mono);opacity:.8}
+.dleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:12px;color:var(--muted)}
+.dleg span{display:inline-flex;align-items:center;gap:6px}
+.dnote{margin:8px 0 0;font-size:12px;color:var(--muted)}
+
 /* toolbar */
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:26px 0 12px}
 .tools h2{margin:0;font-size:18px}
@@ -238,6 +253,10 @@ body.is-admin .banner.admin-only{display:flex!important}
 
   <section class="charts" aria-label="رسوم بيانية">
     <article class="panel"><h2>الإنجازات حسب الشهر</h2><div id="chMonth"></div></article>
+    <article class="panel">
+      <div class="ph-h"><h2>الإنجازات اليومية</h2>
+        <div class="wk"><button class="btn small" type="button" id="wkPrev">الأسبوع السابق</button><button class="btn small" type="button" id="wkNext">التالي</button></div></div>
+      <div id="chDay"></div></article>
     <article class="panel"><h2>الساعات المستغرقة لكل إنجاز</h2><div id="chHours"></div></article>
     <article class="panel"><h2>حالة التنفيذ</h2><div id="chStatus"></div></article>
   </section>
@@ -432,6 +451,35 @@ function renderCharts(){
   }
 }
 
+/* ---- daily chart: week Sat..Fri, colour relative to the best day on record ---- */
+const GREEN_AT=0.7, ORANGE_AT=0.4; /* نسبة من أعلى رقم يومي سابق */
+let weekOff=0;
+const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderDaily(){
+  const el=$('#chDay');
+  $('#wkNext').disabled=weekOff>=0;
+  if(!rows.length){el.innerHTML='<p class="none">ستظهر الأيام بعد إضافة أول إنجاز.</p>';$('#wkPrev').disabled=true;return}
+  $('#wkPrev').disabled=false;
+  const cnt={},hrs={};
+  rows.forEach(r=>{if(!r.date)return;cnt[r.date]=(cnt[r.date]||0)+1;hrs[r.date]=(hrs[r.date]||0)+(+r.hours||0)});
+  const rec=Math.max(1,...Object.values(cnt));
+  const t=new Date();t.setHours(12,0,0,0);
+  const start=new Date(t);start.setDate(t.getDate()-((t.getDay()+1)%7)+weekOff*7);
+  const days=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);days.push(d)}
+  const td=dstr(t);
+  const cols=days.map(d=>{
+    const k=dstr(d),c=cnt[k]||0,ratio=c/rec;
+    const cls=ratio>=GREEN_AT?'g':ratio>=ORANGE_AT?'o':'r';
+    const h=c?Math.max(8,Math.round(ratio*104)):0;
+    const tip=DAYN[d.getDay()]+' '+fmtD(k)+': '+c+' إنجاز، '+nf.format(hrs[k]||0)+' ساعة';
+    return '<div class="col'+(k===td?' today':'')+'" tabindex="0" data-tip="'+esc(tip)+'"><span class="cv">'+(c||'')+'</span><div class="bar '+cls+'" style="height:'+h+'px;'+(c?'':'display:none')+'"></div></div>';
+  }).join('');
+  const labels=days.map(d=>'<span>'+DAYN[d.getDay()]+'<small>'+(d.getMonth()+1)+'/'+d.getDate()+'</small></span>').join('');
+  el.innerHTML='<div class="bars daily">'+cols+'</div><div class="labels dl">'+labels+'</div>'
+    +'<p class="dnote">'+fmtD(dstr(days[0]))+' – '+fmtD(dstr(days[6]))+'</p>'
+    +'<div class="dleg"><span><i class="dot" style="background:var(--done)"></i>قريب من أعلى مستوى ('+rec+')</span><span><i class="dot" style="background:var(--wip)"></i>متوسط</span><span><i class="dot" style="background:var(--danger)"></i>منخفض</span></div>';
+}
 function media(r){
   const b=photo(r,'before'),a=photo(r,'after');
   
@@ -462,8 +510,10 @@ function renderList(){
   if(!rows.length){L.innerHTML='<div class="empty"><h3>لا توجد إنجازات بعد</h3><p>'+(isAdmin()?'اضغط «إضافة إنجاز» لتسجيل أول إنجاز.':'ستظهر الإنجازات هنا قريبًا.')+'</p></div>';return}
   L.innerHTML=list.length?list.map(card).join(''):'<div class="empty"><h3>لا توجد نتائج مطابقة</h3><p>غيّر عامل التصفية أو كلمة البحث.</p></div>';
 }
-function render(){renderHead();renderKpis();renderCharts();renderList()}
+function render(){renderHead();renderKpis();renderCharts();renderDaily();renderList()}
 
+$('#wkPrev').addEventListener('click',()=>{weekOff--;renderDaily()});
+$('#wkNext').addEventListener('click',()=>{if(weekOff<0){weekOff++;renderDaily()}});
 /* ---------- list interactions ---------- */
 $('#list').addEventListener('input',e=>{
   if(e.target.matches('.cmp input'))e.target.closest('.cmp').style.setProperty('--p',e.target.value+'%');
