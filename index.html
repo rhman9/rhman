@@ -233,7 +233,8 @@ body.is-admin .banner.admin-only{display:flex!important}
 .sg-note{margin:0;font-size:12px;color:var(--muted)}
 
 /* ---------- trend panel: daily / weekly / monthly (prefix tr-) ---------- */
-.charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.charts{grid-template-columns:1fr}
+.panel.full{grid-column:1/-1}
 .tr-panel{grid-column:1/-1}
 .tr-tabs{display:inline-flex;gap:2px;padding:3px;background:var(--surface2);border:1px solid var(--line);border-radius:10px}
 .tr-tab{min-height:34px;padding:4px 16px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600}
@@ -250,6 +251,24 @@ body.is-admin .banner.admin-only{display:flex!important}
 .tr-sel .none{line-height:1.7}
 .tr-sel .btns{display:flex;flex-wrap:wrap;gap:6px}
 .per-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line);font-size:13px}
+
+/* ---------- gray (holiday) colour, project credit, start time ---------- */
+:root{--off:#A7B1B7;--gray-txt:#5F6C73}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--off:#6F7F89;--gray-txt:#98A4AA}}
+:root[data-theme="dark"]{--off:#6F7F89;--gray-txt:#98A4AA}
+.sub.proj{color:var(--gray-txt);font:500 13px/1.4 var(--mono);letter-spacing:.06em;text-align:right;margin:8px 0 0}
+.stk{width:100%;max-width:34px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:4px 4px 0 0;overflow:hidden;transform-origin:bottom;animation:grow .6s ease-out both}
+.stk .sk{display:block;width:100%;flex:none}
+.stk .sk.g{background:var(--done)}.stk .sk.o{background:var(--wip)}.stk .sk.r{background:var(--danger)}.stk .sk.f{background:var(--off)}
+.col:hover .stk,.col:focus-visible .stk{filter:brightness(1.15)}
+.labels.dl span.fri{opacity:.65}
+@media (min-width:700px){.bars.daily .stk{max-width:56px}.bars.tr-month .stk{max-width:40px}}
+.f .tm{display:flex;align-items:center;gap:6px;direction:ltr}
+.f .tm select{width:auto;flex:1 1 0;min-width:0}
+.f .tm select:disabled{opacity:.5}
+.tm-c{font-weight:700}
+.tm-t{font-weight:600;color:var(--ink)}
+.tm-t::before{content:"\00b7";margin-inline-end:8px;color:var(--muted);font-weight:400}
 </style>
 </head>
 <body>
@@ -270,7 +289,7 @@ body.is-admin .banner.admin-only{display:flex!important}
     <div>
       <p class="eyebrow">Warehouse Achievement Portfolio</p>
       <h1>سجل إنجازاتي في إدارة المخزون</h1>
-      <p class="sub" id="range">جارٍ تحميل الإنجازات…</p>
+      <p class="sub proj" dir="ltr">A Project by Rhman</p>
       <p class="sub" id="upd" hidden></p>
     </div>
     <div class="actions">
@@ -290,7 +309,7 @@ body.is-admin .banner.admin-only{display:flex!important}
 
   <section class="charts" aria-label="رسوم بيانية">
     <article class="panel tr-panel">
-      <div class="ph-h"><h2>الإنجازات عبر الزمن</h2>
+      <div class="ph-h"><h2>النافذة الزمنية للإنجازات</h2>
         <div class="tr-tabs" role="group" aria-label="نطاق العرض">
           <button class="tr-tab" type="button" data-m="day" aria-pressed="true">يومي</button>
           <button class="tr-tab" type="button" data-m="week" aria-pressed="false">أسبوعي</button>
@@ -300,8 +319,7 @@ body.is-admin .banner.admin-only{display:flex!important}
       <div id="chDay"></div>
       <div class="tr-sel" id="trSel" aria-live="polite"></div>
     </article>
-    <article class="panel"><h2>الساعات المستغرقة لكل إنجاز</h2><div id="chHours"></div></article>
-    <article class="panel"><h2>حالة التنفيذ</h2><div id="chStatus"></div></article>
+    <article class="panel full"><h2>حالة التنفيذ</h2><div id="chStatus"></div></article>
   </section>
 
   <section>
@@ -379,6 +397,14 @@ body.is-admin .banner.admin-only{display:flex!important}
       <div class="f"><label for="f-date">تاريخ التنفيذ</label><input id="f-date" type="date"></div>
       <div class="f"><label for="f-hours">الوقت المستغرق (ساعات)</label><input id="f-hours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
     </div>
+    <div class="f"><span class="lab" id="tm-l">وقت البدء (اختياري، بنظام 12 ساعة)</span>
+      <div class="tm" role="group" aria-labelledby="tm-l">
+        <select id="f-th" aria-label="الساعة"><option value="">--</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
+        <span class="tm-c" aria-hidden="true">:</span>
+        <select id="f-tm" aria-label="الدقائق"><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select>
+        <select id="f-tp" aria-label="صباحًا أو مساءً"><option value="am">ص</option><option value="pm">م</option></select>
+        <button class="btn small" type="button" id="tm-now">الآن</button>
+      </div></div>
     <div class="f"><label for="f-status">الحالة</label>
       <select id="f-status"><option value="done">مكتمل</option><option value="wip">قيد التنفيذ</option></select></div>
     <div class="f"><label for="f-problem">المشكلة السابقة</label><textarea id="f-problem" placeholder="مثال: اختلاط المواد"></textarea>
@@ -439,7 +465,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 function photo(r,kind){const p=r[kind+'Img']||'';return p?(localUrls[p]||p):''}
 
 /* ---------- derived data ---------- */
-function sorted(){return rows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0))}
+function sorted(){return rows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.time||'').localeCompare(a.time||'')||(b.createdAt||0)-(a.createdAt||0))}
 function calc(){
   const total=rows.length, done=rows.filter(r=>r.status==='done').length;
   const hours=rows.reduce((a,r)=>a+(+r.hours||0),0);
@@ -449,7 +475,6 @@ function calc(){
 /* ---------- render ---------- */
 function renderHead(){
   const ds=rows.map(r=>r.date).filter(Boolean).sort();
-  $('#range').textContent=!loaded?'جارٍ تحميل الإنجازات…':loadError&&!rows.length?'تعذّر تحميل الإنجازات':ds.length?(ds[0]===ds[ds.length-1]?fmtD(ds[0]):'من '+fmtD(ds[0])+' إلى '+fmtD(ds[ds.length-1])):'لا توجد إنجازات مسجلة بعد';
   const u=$('#upd');
   if(updatedAt){u.hidden=false;u.textContent='آخر تحديث: '+dfFull.format(new Date(updatedAt))}else u.hidden=true;
   $('#csvBtn').hidden=!rows.length;
@@ -462,14 +487,6 @@ function renderKpis(){
 }
 function renderCharts(){
   const s=calc();
-  /* hours */
-  const hl=$('#chHours');
-  const hr=rows.filter(r=>+r.hours>0).sort((a,b)=>b.hours-a.hours).slice(0,10);
-  if(!hr.length)hl.innerHTML='<p class="none">لا توجد ساعات مسجلة بعد.</p>';
-  else{
-    const mx=hr[0].hours;
-    hl.innerHTML=hr.map(r=>'<div class="hrow" tabindex="0" data-tip="'+esc(r.name+' — '+nf.format(r.hours)+' ساعة')+'"><span class="n">'+esc(r.name)+'</span><span class="t"><i style="width:'+Math.max(3,Math.round(r.hours/mx*100))+'%"></i></span><span class="h">'+nf.format(r.hours)+'</span></div>').join('');
-  }
   /* status */
   const st=$('#chStatus');
   if(!s.total)st.innerHTML='<p class="none">لا توجد حالات بعد.</p>';
@@ -514,16 +531,21 @@ function curPeriod(mode){
   const a=new Date(t.getFullYear(),t.getMonth(),1,12),b=new Date(t.getFullYear(),t.getMonth()+1,0,12);
   return {mode,start:dstr(a),end:dstr(b)};
 }
-function trCount(s,e){let c=0,h=0;for(const r of rows){if(r.date&&r.date>=s&&r.date<=e){c++;h+=+r.hours||0}}return {c,h}}
+function isFri(k){const d=parseD(k);return !!d&&d.getDay()===5}
+function trCount(s,e){
+  let w=0,f=0,h=0;
+  for(const r of rows){if(r.date&&r.date>=s&&r.date<=e){if(isFri(r.date))f++;else w++;h+=+r.hours||0}}
+  return {c:w+f,w:w,f:f,h:h};
+}
 function trRecord(mode){
-  const m={};
+  const W={},T={};
   rows.forEach(r=>{
     if(!r.date)return;let k;
     if(mode==='day')k=r.date;else if(mode==='month')k=r.date.slice(0,7);
     else{const d=parseD(r.date);if(!d)return;k=dstr(weekStartOf(d))}
-    m[k]=(m[k]||0)+1;
+    T[k]=(T[k]||0)+1;if(!isFri(r.date))W[k]=(W[k]||0)+1;
   });
-  return Math.max(1,...Object.values(m));
+  return {work:Math.max(1,...Object.values(W)),all:Math.max(1,...Object.values(T))};
 }
 function inPer(r){return !period||(!!r.date&&r.date>=period.start&&r.date<=period.end)}
 function sameP(p,mode,s,e){return !!p&&p.mode===mode&&p.start===s&&p.end===e}
@@ -536,8 +558,11 @@ function perLabel(p){
   return td>=p.start&&td<=p.end?l+' (الحالي)':l;
 }
 function trTip(mode,it,a){
-  const head=mode==='day'?DAYN[parseD(it.s).getDay()]+' '+fmtD(it.s):mode==='week'?'من '+fmtD(it.s)+' إلى '+fmtD(it.e):dfMonth.format(parseD(it.s));
-  return head+': '+a.c+' إنجاز، '+nf.format(a.h)+' ساعة';
+  let head=mode==='day'?DAYN[parseD(it.s).getDay()]+' '+fmtD(it.s):mode==='week'?'من '+fmtD(it.s)+' إلى '+fmtD(it.e):dfMonth.format(parseD(it.s));
+  if(mode==='day'&&isFri(it.s))head+=' (عطلة)';
+  let t=head+': '+a.c+' إنجاز، '+nf.format(a.h)+' ساعة';
+  if(mode!=='day'&&a.f)t+=' (منها '+a.f+' يوم الجمعة)';
+  return t;
 }
 function renderTrend(){
   const el=$('#chDay'),prev=$('#wkPrev'),next=$('#wkNext');
@@ -550,15 +575,19 @@ function renderTrend(){
   const rec=trRecord(trMode),td=dstr(noon()),f=items[0],l=items[items.length-1];
   $('#trRng').textContent=trMode==='month'?dfMonth.format(parseD(f.s))+' \u2013 '+dfMonth.format(parseD(l.s)):fmtD(f.s)+' \u2013 '+fmtD(l.e);
   const cols=items.map(it=>{
-    const a=trCount(it.s,it.e),ratio=a.c/rec;
+    const a=trCount(it.s,it.e),ratio=a.w/rec.work;
     const cls=ratio>=GREEN_AT?'g':ratio>=ORANGE_AT?'o':'r';
-    const h=a.c?Math.max(8,Math.round(ratio*104)):0;
+    const H=a.c?Math.max(8,Math.round(a.c/rec.all*104)):0;
+    let gp=0;
+    if(a.f)gp=a.w?Math.min(H-3,Math.max(3,Math.round(H*a.f/a.c))):H;
+    const cp=H-gp;
+    const stk=a.c?'<div class="stk">'+(gp?'<i class="sk f" style="height:'+gp+'px"></i>':'')+(cp?'<i class="sk '+cls+'" style="height:'+cp+'px"></i>':'')+'</div>':'';
     const cur=it.s<=td&&td<=it.e,sel=sameP(period,trMode,it.s,it.e),tip=trTip(trMode,it,a);
-    return '<div class="col'+(cur?' today':'')+(sel?' sel':'')+'" role="button" tabindex="0" aria-pressed="'+sel+'" aria-label="'+esc(tip)+'" data-s="'+it.s+'" data-e="'+it.e+'" data-tip="'+esc(tip)+'"><span class="cv">'+(a.c||'')+'</span><div class="bar '+cls+'" style="height:'+h+'px;'+(a.c?'':'display:none')+'"></div></div>';
+    return '<div class="col'+(cur?' today':'')+(sel?' sel':'')+'" role="button" tabindex="0" aria-pressed="'+sel+'" aria-label="'+esc(tip)+'" data-s="'+it.s+'" data-e="'+it.e+'" data-tip="'+esc(tip)+'"><span class="cv">'+(a.c||'')+'</span>'+stk+'</div>';
   }).join('');
-  const labels=items.map(it=>'<span>'+it.top+'<small dir="ltr">'+it.sub+'</small></span>').join('');
+  const labels=items.map(it=>'<span'+(trMode==='day'&&isFri(it.s)?' class="fri"':'')+'>'+it.top+'<small dir="ltr">'+it.sub+'</small></span>').join('');
   el.innerHTML='<div class="bars daily tr-'+trMode+'">'+cols+'</div><div class="labels dl tr-'+trMode+'">'+labels+'</div>'
-    +'<div class="dleg"><span><i class="dot" style="background:var(--done)"></i>قريب من أعلى مستوى ('+rec+')</span><span><i class="dot" style="background:var(--wip)"></i>متوسط</span><span><i class="dot" style="background:var(--danger)"></i>منخفض</span></div>';
+    +'<div class="dleg"><span><i class="dot" style="background:var(--done)"></i>قريب من أعلى مستوى ('+rec.work+')</span><span><i class="dot" style="background:var(--wip)"></i>متوسط</span><span><i class="dot" style="background:var(--danger)"></i>منخفض</span><span><i class="dot" style="background:var(--off)"></i>الجمعة (عطلة)</span></div>';
   renderPer();
 }
 function trMark(){
@@ -611,7 +640,7 @@ function media(r){
 function card(r){
   const st=STATUS[r.status]||STATUS.wip;
   const step=(k,v)=>v?'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>':'';
-  return '<article class="card"><header class="card-h"><div><h3>'+esc(r.name)+'</h3><p class="meta"><time datetime="'+esc(r.date)+'">'+fmtD(r.date)+'</time></p></div><span class="pill '+st.cls+'">'+st.icon+' '+st.label+'</span></header>'
+  return '<article class="card"><header class="card-h"><div><h3>'+esc(r.name)+'</h3><p class="meta"><time datetime="'+esc(r.date)+'">'+fmtD(r.date)+'</time>'+(tmFmt(r.time)?'<span class="tm-t">'+tmFmt(r.time)+'</span>':'')+'</p></div><span class="pill '+st.cls+'">'+st.icon+' '+st.label+'</span></header>'
     +media(r)
     +'<dl class="steps">'+step('المشكلة السابقة',r.problem)+step('الإجراء',r.action)+step('النتيجة',r.result)+'</dl>'
     +'<footer class="card-f"><span class="hours"><b>'+nf.format(+r.hours||0)+'</b> ساعة</span>'
@@ -679,8 +708,8 @@ document.addEventListener('focusout',()=>{tip.hidden=true});
 /* ---------- CSV ---------- */
 $('#csvBtn').addEventListener('click',()=>{
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const head=['اسم الإنجاز','تاريخ التنفيذ','المشكلة السابقة','الإجراء','النتيجة','الوقت المستغرق (ساعات)','الحالة'];
-  const lines=[head.map(q).join(',')].concat(sorted().map(r=>[r.name,r.date,r.problem,r.action,r.result,r.hours,(STATUS[r.status]||STATUS.wip).label].map(q).join(',')));
+  const head=['اسم الإنجاز','تاريخ التنفيذ','وقت البدء','المشكلة السابقة','الإجراء','النتيجة','الوقت المستغرق (ساعات)','الحالة'];
+  const lines=[head.map(q).join(',')].concat(sorted().map(r=>[r.name,r.date,tmFmt(r.time),r.problem,r.action,r.result,r.hours,(STATUS[r.status]||STATUS.wip).label].map(q).join(',')));
   try{
     const b=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
     const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='warehouse-achievements.csv';
@@ -929,7 +958,7 @@ function openForm(id){
   $('#formTitle').textContent=editing?'تعديل الإنجاز':'إضافة إنجاز';
   $('#f-name').value=r.name||'';$('#f-date').value=r.date||todayStr();$('#f-hours').value=r.hours!=null?r.hours:'';
   $('#f-status').value=r.status||'done';$('#f-problem').value=r.problem||'';$('#f-action').value=r.action||'';$('#f-result').value=r.result||'';
-  $('#formErr').textContent='';resetPhotos(r);sgOpen(r);
+  $('#formErr').textContent='';resetPhotos(r);sgOpen(r);tmFill(r.time);
   $('#formOv').hidden=false;$('#f-name').focus();
 }
 function closeForm(){$('#formOv').hidden=true;editing=null}
@@ -982,7 +1011,7 @@ $('#form').addEventListener('submit',async e=>{
       paths[k]=p||'';
     }
     btn.textContent='جارٍ الحفظ…';
-    const row={id,name,date,hours,status:$('#f-status').value,
+    const row={id,name,date,time:tmRead(),hours,status:$('#f-status').value,
       problem:$('#f-problem').value.trim(),action:$('#f-action').value.trim(),result:$('#f-result').value.trim(),
       beforeImg:paths.before,afterImg:paths.after,
       createdAt:(editing&&editing.createdAt)||Date.now(),updatedAt:Date.now()};
@@ -1164,6 +1193,20 @@ $('#f-name').addEventListener('input',()=>{
 $('#form').addEventListener('input',e=>{
   const m=/^f-(problem|action|result)$/.exec(e.target.id||'');if(m)sgSync(m[1]);
 });
+
+/* ---------- start time, 12-hour entry, stored as "HH:MM" (24h) ---------- */
+const tmPad=n=>String(n).padStart(2,'0');
+function tmFmt(v){const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');if(!m||+m[1]>23||+m[2]>59)return '';const h=+m[1];return (h%12||12)+':'+m[2]+' '+(h<12?'ص':'م')}
+function tmRead(){const h=$('#f-th').value;if(!h)return '';return tmPad((+h%12)+($('#f-tp').value==='pm'?12:0))+':'+$('#f-tm').value}
+function tmSync(){const off=!$('#f-th').value;$('#f-tm').disabled=off;$('#f-tp').disabled=off}
+function tmFill(v){
+  const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');
+  if(!m||+m[1]>23||+m[2]>59){$('#f-th').value='';$('#f-tm').value='00';$('#f-tp').value='am'}
+  else{const h=+m[1];$('#f-th').value=String(h%12||12);$('#f-tm').value=m[2];$('#f-tp').value=h<12?'am':'pm'}
+  tmSync();
+}
+$('#f-th').addEventListener('change',tmSync);
+$('#tm-now').addEventListener('click',()=>{const d=new Date();tmFill(tmPad(d.getHours())+':'+tmPad(d.getMinutes()))});
 
 /* ---------- start ---------- */
 render();
