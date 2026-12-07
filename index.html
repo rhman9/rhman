@@ -213,6 +213,24 @@ body.is-admin .banner.admin-only{display:flex!important}
 .audio-prev{width:100%;margin-top:6px}
 .f input[type=password]{direction:ltr;text-align:left}
 .f input.ltr{direction:ltr;text-align:left}
+
+/* ---------- smart suggestions (prefix sg-) ---------- */
+:root{--sg-p:#1D5FB8;--sg-a:#1F7A4D;--sg-r:#6A3FB5;--sg-on:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sg-p:#7FB2F5;--sg-a:#5FCB92;--sg-r:#B79BF0;--sg-on:#0F171B}}
+:root[data-theme="dark"]{--sg-p:#7FB2F5;--sg-a:#5FCB92;--sg-r:#B79BF0;--sg-on:#0F171B}
+.sg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sg:empty{display:none}
+.sg-chip{--c:var(--accent);--on:var(--sg-on);min-height:36px;padding:3px 12px;border-radius:999px;border:1.5px solid var(--c);background:transparent;color:var(--c);cursor:pointer;font-size:13px;font-weight:500;line-height:1.4;text-align:center}
+.sg-chip[aria-pressed="true"]{background:var(--c);color:var(--on);font-weight:600}
+.sg-chip[aria-pressed="true"]::before{content:"\2713\00a0"}
+.sg-chip.hist{border-style:dashed}
+.sg-chip.sg-more{--c:var(--muted);border-style:dotted}
+.sg-types .sg-chip{--on:var(--accent-ink)}
+#sg-problem .sg-chip{--c:var(--sg-p)}
+#sg-action .sg-chip{--c:var(--sg-a)}
+#sg-result .sg-chip{--c:var(--sg-r)}
+#sg-problem .sg-more,#sg-action .sg-more,#sg-result .sg-more{--c:var(--muted)}
+.sg-note{margin:0;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -328,15 +346,21 @@ body.is-admin .banner.admin-only{display:flex!important}
   <form class="sheet" id="form" novalidate role="dialog" aria-modal="true" aria-labelledby="formTitle">
     <h2 id="formTitle">إضافة إنجاز</h2>
     <div class="f"><label for="f-name">اسم الإنجاز</label><input id="f-name" type="text" placeholder="مثال: إعادة تنظيم راك R01" maxlength="120"></div>
+    <div class="f"><span class="lab" id="sg-types-l">نوع الإنجاز (لاقتراحات أدق)</span>
+      <div class="sg sg-types" id="sg-types" role="group" aria-labelledby="sg-types-l"></div>
+      <p class="sg-note">يُحدَّد تلقائيًا من اسم الإنجاز، ويمكنك تغييره. اضغط على أي خيار لإضافته أو إزالته، ويمكنك الكتابة بحرية أيضًا.</p></div>
     <div class="grid2">
       <div class="f"><label for="f-date">تاريخ التنفيذ</label><input id="f-date" type="date"></div>
       <div class="f"><label for="f-hours">الوقت المستغرق (ساعات)</label><input id="f-hours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
     </div>
     <div class="f"><label for="f-status">الحالة</label>
       <select id="f-status"><option value="done">مكتمل</option><option value="wip">قيد التنفيذ</option></select></div>
-    <div class="f"><label for="f-problem">المشكلة السابقة</label><textarea id="f-problem" placeholder="مثال: اختلاط المواد"></textarea></div>
-    <div class="f"><label for="f-action">الإجراء</label><textarea id="f-action" placeholder="مثال: فصل وتصنيف المواد"></textarea></div>
-    <div class="f"><label for="f-result">النتيجة</label><textarea id="f-result" placeholder="مثال: سهولة الوصول وتقليل الخلط"></textarea></div>
+    <div class="f"><label for="f-problem">المشكلة السابقة</label><textarea id="f-problem" placeholder="مثال: اختلاط المواد"></textarea>
+      <div class="sg" id="sg-problem" role="group" aria-label="اقتراحات المشكلة"></div></div>
+    <div class="f"><label for="f-action">الإجراء</label><textarea id="f-action" placeholder="مثال: فصل وتصنيف المواد"></textarea>
+      <div class="sg" id="sg-action" role="group" aria-label="اقتراحات الإجراء"></div></div>
+    <div class="f"><label for="f-result">النتيجة</label><textarea id="f-result" placeholder="مثال: سهولة الوصول وتقليل الخلط"></textarea>
+      <div class="sg" id="sg-result" role="group" aria-label="اقتراحات النتيجة"></div></div>
     <div class="grid2">
       <div class="f"><span class="lab">صورة قبل</span>
         <div class="pf"><div class="thumb" id="th-before">لا صورة</div>
@@ -812,7 +836,7 @@ function openForm(id){
   $('#formTitle').textContent=editing?'تعديل الإنجاز':'إضافة إنجاز';
   $('#f-name').value=r.name||'';$('#f-date').value=r.date||todayStr();$('#f-hours').value=r.hours!=null?r.hours:'';
   $('#f-status').value=r.status||'done';$('#f-problem').value=r.problem||'';$('#f-action').value=r.action||'';$('#f-result').value=r.result||'';
-  $('#formErr').textContent='';resetPhotos(r);
+  $('#formErr').textContent='';resetPhotos(r);sgOpen(r);
   $('#formOv').hidden=false;$('#f-name').focus();
 }
 function closeForm(){$('#formOv').hidden=true;editing=null}
@@ -941,6 +965,112 @@ $('#songRemove').addEventListener('click',e=>arm(e.currentTarget,'تأكيد ا�
   try{await saveData('إزالة أغنية الافتتاح');if(old)ghDel(old,'حذف الأغنية');closeSong();toast('تمت إزالة الأغنية')}
   catch(ex){song=prevSong;$('#songErr').textContent=ghMsg(ex)}
 }));
+
+/* =====================================================================
+   Smart suggestions for the achievement form (all names start with sg)
+   ===================================================================== */
+const SG_TYPES=[
+  {id:'org',label:'التنظيم',kw:['تنظيم','ترتيب','راك','رفوف','تخزين','توزيع','تصنيف']},
+  {id:'inv',label:'المخزون',kw:['جرد','كميات','كميه','مطابقه','رصيد','تحديث','بيانات']},
+  {id:'safe',label:'السلامة',kw:['سلامه','خطر','مخاطر','حريق','سقوط','ممرات']},
+  {id:'proc',label:'المعالجة',kw:['تالف','فرز','استبدال','تدوير','اصلاح','غلاف','مرتجع','معالجه']},
+  {id:'dev',label:'التطوير',kw:['تحسين','تبسيط','ابتكار','تطوير','اتمته','نظام','اجراء']}
+];
+const SG_LIB={
+  general:{
+    problem:['اختلاط المواد','صعوبة الوصول','سوء الترتيب','تراكم المواد','عدم وضوح التصنيف','وجود مواد تالفة'],
+    action:['إعادة التنظيم','فرز وتصنيف المواد','إعادة التوزيع','تنظيف الموقع','تحديث البيانات','معالجة الأخطاء'],
+    result:['سهولة الوصول','تقليل الأخطاء','توفير الوقت','تحسين استغلال المساحة','رفع كفاءة العمل','تحسين السلامة']},
+  org:{
+    problem:['اختلاط المواد','صعوبة الوصول','سوء الترتيب','تراكم المواد','عدم وضوح التصنيف','عدم وجود مواقع محددة','ازدحام الرفوف'],
+    action:['إعادة التنظيم','فرز وتصنيف المواد','إعادة التوزيع','تنظيف الموقع','ترقيم وتوسيم المواقع','فصل المواد المتشابهة'],
+    result:['سهولة الوصول','تقليل الأخطاء','تقليل الخلط','توفير الوقت','تحسين استغلال المساحة','وضوح المواقع']},
+  inv:{
+    problem:['فروقات في الكميات','سجلات غير محدثة','صعوبة الجرد','مواد بدون موقع في النظام','تكرار الأصناف'],
+    action:['جرد ومطابقة الكميات','تحديث السجلات','تصحيح المواقع في النظام','مراجعة الفروقات','تحديث البيانات'],
+    result:['دقة المخزون','مطابقة الكميات مع النظام','تقليل الفروقات','سهولة الجرد','بيانات محدثة']},
+  safe:{
+    problem:['وجود مخاطر على العاملين','ممرات مسدودة','تكديس غير آمن','مواد غير مستقرة'],
+    action:['إزالة المخاطر','تحسين السلامة','إخلاء الممرات','إعادة التكديس بشكل آمن'],
+    result:['تحسين السلامة','ممرات آمنة','تقليل مخاطر الإصابة']},
+  proc:{
+    problem:['وجود مواد تالفة','تلف الغلاف','عدم إمكانية الإرسال للزبون','مواد مرتجعة غير معالجة','أصناف تحتاج فرزًا'],
+    action:['فرز وإعادة تغليف','إصلاح الغلاف','استبدال التالف','إعادة للقسم المختص','إعادة تدوير'],
+    result:['إعادة المواد للإرسال','تقليل الهدر','إعادة التدوير','إرسال المواد للزبون']},
+  dev:{
+    problem:['إجراء بطيء أو معقد','تكرار الخطوات','عدم وجود طريقة موحدة','هدر في الوقت'],
+    action:['تبسيط الإجراءات','ابتكار حل','توحيد طريقة العمل','تحسين الأداء'],
+    result:['رفع كفاءة العمل','توفير الوقت','تقليل الهدر','سرعة التنفيذ']}
+};
+const SG_FIELDS=['problem','action','result'], SG_LIMIT=8;
+let sgSel=new Set(), sgManual=false, sgOpenMore={};
+const sgNorm=s=>String(s==null?'':s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ظ/g,'ض').replace(/\s+/g,' ').trim();
+const sgTokens=v=>String(v||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+function sgHas(f,p){const n=sgNorm(p);return sgTokens($('#f-'+f).value).some(t=>sgNorm(t)===n)}
+function sgToggle(f,p){
+  const el=$('#f-'+f),n=sgNorm(p),t=sgTokens(el.value);
+  if(t.some(x=>sgNorm(x)===n))el.value=t.filter(x=>sgNorm(x)!==n).join('، ');
+  else{t.push(p);el.value=t.join('، ')}
+  sgSync(f);
+}
+function sgDetect(text){const n=sgNorm(text);return SG_TYPES.filter(t=>t.kw.some(k=>n.includes(sgNorm(k)))).map(t=>t.id)}
+function sgHistory(f){
+  const c=new Map();
+  rows.forEach(r=>{
+    if(editing&&r.id===editing.id)return;
+    const v=String(r[f]||'').trim();
+    if(v.length<3||v.length>60||/[،,\n]/.test(v))return;
+    const k=sgNorm(v),o=c.get(k)||{v:v,n:0};o.n++;c.set(k,o);
+  });
+  return [...c.values()].sort((a,b)=>b.n-a.n).slice(0,6).map(o=>o.v);
+}
+function sgList(f){
+  const ids=sgSel.size?SG_TYPES.map(t=>t.id).filter(id=>sgSel.has(id)):['general'];
+  const seen=new Set(),out=[];
+  const add=(p,h)=>{const k=sgNorm(p);if(!k||seen.has(k))return;seen.add(k);out.push({p:p,h:h})};
+  ids.forEach(id=>((SG_LIB[id]||{})[f]||[]).forEach(p=>add(p,false)));
+  sgHistory(f).forEach(p=>add(p,true));
+  return out;
+}
+function sgRenderTypes(){
+  $('#sg-types').innerHTML=SG_TYPES.map(t=>'<button type="button" class="sg-chip" data-t="'+t.id+'" aria-pressed="'+sgSel.has(t.id)+'">'+esc(t.label)+'</button>').join('');
+}
+function sgRender(f){
+  const list=sgList(f),ex=!!sgOpenMore[f];
+  const shown=list.filter((x,i)=>ex||i<SG_LIMIT||sgHas(f,x.p));
+  const hidden=list.length-shown.length;
+  $('#sg-'+f).innerHTML=shown.map(x=>'<button type="button" class="sg-chip'+(x.h?' hist':'')+'" data-f="'+f+'" data-p="'+esc(x.p)+'" aria-pressed="'+sgHas(f,x.p)+'">'+esc(x.p)+'</button>').join('')
+    +(ex?'<button type="button" class="sg-chip sg-more" data-more="'+f+'">عرض أقل</button>':hidden>0?'<button type="button" class="sg-chip sg-more" data-more="'+f+'">المزيد ('+hidden+')</button>':'');
+}
+function sgSync(f){
+  document.querySelectorAll('#sg-'+f+' .sg-chip[data-p]').forEach(b=>b.setAttribute('aria-pressed',String(sgHas(f,b.dataset.p))));
+}
+function sgRenderAll(){sgRenderTypes();SG_FIELDS.forEach(sgRender)}
+function sgOpen(r){
+  sgManual=false;sgOpenMore={};
+  sgSel=new Set(sgDetect([r.name,r.problem,r.action,r.result].filter(Boolean).join(' ')));
+  sgRenderAll();
+}
+$('#formOv').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.sg-chip');if(!b)return;
+  if(b.dataset.t){
+    sgManual=true;
+    if(sgSel.has(b.dataset.t))sgSel.delete(b.dataset.t);else sgSel.add(b.dataset.t);
+    sgRenderAll();
+  }else if(b.dataset.more){
+    sgOpenMore[b.dataset.more]=!sgOpenMore[b.dataset.more];sgRender(b.dataset.more);
+  }else if(b.dataset.f&&b.dataset.p!=null){
+    sgToggle(b.dataset.f,b.dataset.p);
+  }
+});
+$('#f-name').addEventListener('input',()=>{
+  if(sgManual)return;
+  const nx=new Set(sgDetect($('#f-name').value));
+  if([...nx].sort().join()!==[...sgSel].sort().join()){sgSel=nx;sgRenderAll()}
+});
+$('#form').addEventListener('input',e=>{
+  const m=/^f-(problem|action|result)$/.exec(e.target.id||'');if(m)sgSync(m[1]);
+});
 
 /* ---------- start ---------- */
 render();
