@@ -231,6 +231,25 @@ body.is-admin .banner.admin-only{display:flex!important}
 #sg-result .sg-chip{--c:var(--sg-r)}
 #sg-problem .sg-more,#sg-action .sg-more,#sg-result .sg-more{--c:var(--muted)}
 .sg-note{margin:0;font-size:12px;color:var(--muted)}
+
+/* ---------- trend panel: daily / weekly / monthly (prefix tr-) ---------- */
+.charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.tr-panel{grid-column:1/-1}
+.tr-tabs{display:inline-flex;gap:2px;padding:3px;background:var(--surface2);border:1px solid var(--line);border-radius:10px}
+.tr-tab{min-height:34px;padding:4px 16px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600}
+.tr-tab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tr-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tr-nav .rng{flex:1;min-width:0;text-align:center;font-size:12px;color:var(--muted)}
+.bars.daily .col[data-s]{cursor:pointer}
+.bars.daily .col.sel{box-shadow:0 0 0 2px var(--accent);border-radius:6px 6px 0 0;background:var(--accent-soft)}
+.bars.tr-week,.labels.tr-week{gap:8px}
+.bars.tr-month,.labels.tr-month{gap:5px}
+.bars.tr-month .cv{font-size:11px}
+@media (min-width:700px){.bars.daily .bar{max-width:56px}.bars.tr-month .bar{max-width:40px}}
+.tr-sel{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:13px}
+.tr-sel .none{line-height:1.7}
+.tr-sel .btns{display:flex;flex-wrap:wrap;gap:6px}
+.per-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line);font-size:13px}
 </style>
 </head>
 <body>
@@ -270,11 +289,17 @@ body.is-admin .banner.admin-only{display:flex!important}
   <section class="kpis" id="kpis" aria-label="مؤشرات رئيسية"></section>
 
   <section class="charts" aria-label="رسوم بيانية">
-    <article class="panel"><h2>الإنجازات حسب الشهر</h2><div id="chMonth"></div></article>
-    <article class="panel">
-      <div class="ph-h"><h2>الإنجازات اليومية</h2>
-        <div class="wk"><button class="btn small" type="button" id="wkPrev">الأسبوع السابق</button><button class="btn small" type="button" id="wkNext">التالي</button></div></div>
-      <div id="chDay"></div></article>
+    <article class="panel tr-panel">
+      <div class="ph-h"><h2>الإنجازات عبر الزمن</h2>
+        <div class="tr-tabs" role="group" aria-label="نطاق العرض">
+          <button class="tr-tab" type="button" data-m="day" aria-pressed="true">يومي</button>
+          <button class="tr-tab" type="button" data-m="week" aria-pressed="false">أسبوعي</button>
+          <button class="tr-tab" type="button" data-m="month" aria-pressed="false">شهري</button>
+        </div></div>
+      <div class="tr-nav"><button class="btn small" type="button" id="wkPrev">السابق</button><span class="rng" id="trRng"></span><button class="btn small" type="button" id="wkNext">التالي</button></div>
+      <div id="chDay"></div>
+      <div class="tr-sel" id="trSel" aria-live="polite"></div>
+    </article>
     <article class="panel"><h2>الساعات المستغرقة لكل إنجاز</h2><div id="chHours"></div></article>
     <article class="panel"><h2>حالة التنفيذ</h2><div id="chStatus"></div></article>
   </section>
@@ -289,6 +314,7 @@ body.is-admin .banner.admin-only{display:flex!important}
         <button class="chip" type="button" data-f="wip" aria-pressed="false">قيد التنفيذ<b id="c-wip">0</b></button>
       </div>
     </div>
+    <div class="per-bar" id="perBar" hidden aria-live="polite"></div>
     <div class="list" id="list"></div>
   </section>
 </div>
@@ -436,22 +462,6 @@ function renderKpis(){
 }
 function renderCharts(){
   const s=calc();
-  /* monthly */
-  const el=$('#chMonth');
-  const ds=rows.map(r=>r.date).filter(Boolean).sort();
-  if(!ds.length){el.innerHTML='<p class="none">ستظهر الأعمدة بعد إضافة أول إنجاز.</p>'}
-  else{
-    const keys=[];let [y,m]=ds[0].slice(0,7).split('-').map(Number);const [ey,em]=ds[ds.length-1].slice(0,7).split('-').map(Number);
-    while((y<ey||(y===ey&&m<=em))&&keys.length<60){keys.push(y+'-'+String(m).padStart(2,'0'));m++;if(m>12){m=1;y++}}
-    const show=keys.slice(-12);
-    const cnt={},hrs={};rows.forEach(r=>{if(!r.date)return;const k=r.date.slice(0,7);cnt[k]=(cnt[k]||0)+1;hrs[k]=(hrs[k]||0)+(+r.hours||0)});
-    const max=Math.max(1,...show.map(k=>cnt[k]||0));
-    el.innerHTML='<div class="bars">'+show.map(k=>{
-      const c=cnt[k]||0,h=c?Math.max(6,Math.round(c/max*104)):0;
-      const d=parseD(k+'-01');
-      return '<div class="col" tabindex="0" data-tip="'+esc(dfMonth.format(d)+': '+c+' إنجاز، '+nf.format(hrs[k]||0)+' ساعة')+'"><span class="cv">'+(c||'')+'</span><div class="bar" style="height:'+h+'px;'+(c?'':'display:none')+'"></div></div>';
-    }).join('')+'</div><div class="labels">'+show.map(k=>'<span>'+k.slice(5)+'/'+k.slice(0,4)+'</span>').join('')+'</div>';
-  }
   /* hours */
   const hl=$('#chHours');
   const hr=rows.filter(r=>+r.hours>0).sort((a,b)=>b.hours-a.hours).slice(0,10);
@@ -475,35 +485,120 @@ function renderCharts(){
   }
 }
 
-/* ---- daily chart: week Sat..Fri, colour relative to the best day on record ---- */
-const GREEN_AT=0.7, ORANGE_AT=0.4; /* نسبة من أعلى رقم يومي سابق */
-let weekOff=0;
+/* ---- trend chart: daily / weekly / monthly in one panel (weeks run Sat..Fri) ---- */
+const GREEN_AT=0.7, ORANGE_AT=0.4; /* نسبة من أعلى رقم سابق في نفس النطاق */
 const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+let trMode='day', trOff={day:0,week:0,month:0}, period=null;
 function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function renderDaily(){
-  const el=$('#chDay');
-  $('#wkNext').disabled=weekOff>=0;
-  if(!rows.length){el.innerHTML='<p class="none">ستظهر الأيام بعد إضافة أول إنجاز.</p>';$('#wkPrev').disabled=true;return}
-  $('#wkPrev').disabled=false;
-  const cnt={},hrs={};
-  rows.forEach(r=>{if(!r.date)return;cnt[r.date]=(cnt[r.date]||0)+1;hrs[r.date]=(hrs[r.date]||0)+(+r.hours||0)});
-  const rec=Math.max(1,...Object.values(cnt));
-  const t=new Date();t.setHours(12,0,0,0);
-  const start=new Date(t);start.setDate(t.getDate()-((t.getDay()+1)%7)+weekOff*7);
-  const days=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);days.push(d)}
-  const td=dstr(t);
-  const cols=days.map(d=>{
-    const k=dstr(d),c=cnt[k]||0,ratio=c/rec;
-    const cls=ratio>=GREEN_AT?'g':ratio>=ORANGE_AT?'o':'r';
-    const h=c?Math.max(8,Math.round(ratio*104)):0;
-    const tip=DAYN[d.getDay()]+' '+fmtD(k)+': '+c+' إنجاز، '+nf.format(hrs[k]||0)+' ساعة';
-    return '<div class="col'+(k===td?' today':'')+'" tabindex="0" data-tip="'+esc(tip)+'"><span class="cv">'+(c||'')+'</span><div class="bar '+cls+'" style="height:'+h+'px;'+(c?'':'display:none')+'"></div></div>';
-  }).join('');
-  const labels=days.map(d=>'<span>'+DAYN[d.getDay()]+'<small>'+(d.getMonth()+1)+'/'+d.getDate()+'</small></span>').join('');
-  el.innerHTML='<div class="bars daily">'+cols+'</div><div class="labels dl">'+labels+'</div>'
-    +'<p class="dnote">'+fmtD(dstr(days[0]))+' – '+fmtD(dstr(days[6]))+'</p>'
-    +'<div class="dleg"><span><i class="dot" style="background:var(--done)"></i>قريب من أعلى مستوى ('+rec+')</span><span><i class="dot" style="background:var(--wip)"></i>متوسط</span><span><i class="dot" style="background:var(--danger)"></i>منخفض</span></div>';
+function noon(){const t=new Date();t.setHours(12,0,0,0);return t}
+function weekStartOf(d){const x=new Date(d);x.setDate(d.getDate()-((d.getDay()+1)%7));return x}
+function trItems(mode,off){
+  const t=noon(),items=[];
+  if(mode==='day'){
+    const st=weekStartOf(t);st.setDate(st.getDate()+off*7);
+    for(let i=0;i<7;i++){const d=new Date(st);d.setDate(st.getDate()+i);const k=dstr(d);items.push({s:k,e:k,top:DAYN[d.getDay()],sub:(d.getMonth()+1)+'/'+d.getDate()})}
+  }else if(mode==='week'){
+    const cs=weekStartOf(t);
+    for(let i=0;i<8;i++){const a=new Date(cs);a.setDate(cs.getDate()+(off*8+i-7)*7);const b=new Date(a);b.setDate(a.getDate()+6);
+      items.push({s:dstr(a),e:dstr(b),top:(a.getMonth()+1)+'/'+a.getDate(),sub:'\u2013'+(b.getMonth()+1)+'/'+b.getDate()})}
+  }else{
+    for(let i=0;i<12;i++){const m=new Date(t.getFullYear(),t.getMonth()+off*12+i-11,1,12),e=new Date(m.getFullYear(),m.getMonth()+1,0,12);
+      items.push({s:dstr(m),e:dstr(e),top:String(m.getMonth()+1),sub:(i===0||m.getMonth()===0)?String(m.getFullYear()):''})}
+  }
+  return items;
 }
+function curPeriod(mode){
+  const t=noon();
+  if(mode==='day'){const k=dstr(t);return {mode,start:k,end:k}}
+  if(mode==='week'){const a=weekStartOf(t),b=new Date(a);b.setDate(a.getDate()+6);return {mode,start:dstr(a),end:dstr(b)}}
+  const a=new Date(t.getFullYear(),t.getMonth(),1,12),b=new Date(t.getFullYear(),t.getMonth()+1,0,12);
+  return {mode,start:dstr(a),end:dstr(b)};
+}
+function trCount(s,e){let c=0,h=0;for(const r of rows){if(r.date&&r.date>=s&&r.date<=e){c++;h+=+r.hours||0}}return {c,h}}
+function trRecord(mode){
+  const m={};
+  rows.forEach(r=>{
+    if(!r.date)return;let k;
+    if(mode==='day')k=r.date;else if(mode==='month')k=r.date.slice(0,7);
+    else{const d=parseD(r.date);if(!d)return;k=dstr(weekStartOf(d))}
+    m[k]=(m[k]||0)+1;
+  });
+  return Math.max(1,...Object.values(m));
+}
+function inPer(r){return !period||(!!r.date&&r.date>=period.start&&r.date<=period.end)}
+function sameP(p,mode,s,e){return !!p&&p.mode===mode&&p.start===s&&p.end===e}
+function perLabel(p){
+  let l;
+  if(p.mode==='day')l=DAYN[parseD(p.start).getDay()]+' '+fmtD(p.start);
+  else if(p.mode==='week')l='الأسبوع من '+fmtD(p.start)+' إلى '+fmtD(p.end);
+  else l=dfMonth.format(parseD(p.start));
+  const td=dstr(noon());
+  return td>=p.start&&td<=p.end?l+' (الحالي)':l;
+}
+function trTip(mode,it,a){
+  const head=mode==='day'?DAYN[parseD(it.s).getDay()]+' '+fmtD(it.s):mode==='week'?'من '+fmtD(it.s)+' إلى '+fmtD(it.e):dfMonth.format(parseD(it.s));
+  return head+': '+a.c+' إنجاز، '+nf.format(a.h)+' ساعة';
+}
+function renderTrend(){
+  const el=$('#chDay'),prev=$('#wkPrev'),next=$('#wkNext');
+  document.querySelectorAll('.tr-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===trMode)));
+  const off=trOff[trMode];
+  next.disabled=off>=0;
+  if(!rows.length){el.innerHTML='<p class="none">ستظهر الأعمدة بعد إضافة أول إنجاز.</p>';prev.disabled=true;$('#trRng').textContent='';renderPer();return}
+  const items=trItems(trMode,off),ds=rows.map(r=>r.date).filter(Boolean).sort();
+  prev.disabled=!ds.length||items[0].s<=ds[0];
+  const rec=trRecord(trMode),td=dstr(noon()),f=items[0],l=items[items.length-1];
+  $('#trRng').textContent=trMode==='month'?dfMonth.format(parseD(f.s))+' \u2013 '+dfMonth.format(parseD(l.s)):fmtD(f.s)+' \u2013 '+fmtD(l.e);
+  const cols=items.map(it=>{
+    const a=trCount(it.s,it.e),ratio=a.c/rec;
+    const cls=ratio>=GREEN_AT?'g':ratio>=ORANGE_AT?'o':'r';
+    const h=a.c?Math.max(8,Math.round(ratio*104)):0;
+    const cur=it.s<=td&&td<=it.e,sel=sameP(period,trMode,it.s,it.e),tip=trTip(trMode,it,a);
+    return '<div class="col'+(cur?' today':'')+(sel?' sel':'')+'" role="button" tabindex="0" aria-pressed="'+sel+'" aria-label="'+esc(tip)+'" data-s="'+it.s+'" data-e="'+it.e+'" data-tip="'+esc(tip)+'"><span class="cv">'+(a.c||'')+'</span><div class="bar '+cls+'" style="height:'+h+'px;'+(a.c?'':'display:none')+'"></div></div>';
+  }).join('');
+  const labels=items.map(it=>'<span>'+it.top+'<small dir="ltr">'+it.sub+'</small></span>').join('');
+  el.innerHTML='<div class="bars daily tr-'+trMode+'">'+cols+'</div><div class="labels dl tr-'+trMode+'">'+labels+'</div>'
+    +'<div class="dleg"><span><i class="dot" style="background:var(--done)"></i>قريب من أعلى مستوى ('+rec+')</span><span><i class="dot" style="background:var(--wip)"></i>متوسط</span><span><i class="dot" style="background:var(--danger)"></i>منخفض</span></div>';
+  renderPer();
+}
+function trMark(){
+  document.querySelectorAll('#chDay .col[data-s]').forEach(c=>{
+    const on=sameP(period,trMode,c.dataset.s,c.dataset.e);
+    c.classList.toggle('sel',on);c.setAttribute('aria-pressed',String(on));
+  });
+}
+function renderPer(){
+  const sel=$('#trSel'),bar=$('#perBar');
+  if(!period){
+    sel.innerHTML='<span class="none">اضغط على أي عمود لعرض إنجازاته في القائمة بالأسفل، أو على «يومي / أسبوعي / شهري» لعرض الفترة الحالية.</span>';
+    bar.hidden=true;bar.innerHTML='';return;
+  }
+  const b=rows.filter(inPer),n=b.length,h=b.reduce((a,r)=>a+(+r.hours||0),0),lbl=perLabel(period);
+  sel.innerHTML='<span><b>'+esc(lbl)+'</b><br>'+n+' إنجاز \u00b7 '+nf.format(h)+' ساعة</span><span class="btns"><button class="btn small" type="button" data-tr="go">عرض الإنجازات \u2193</button><button class="btn small" type="button" data-tr="clr">إلغاء التحديد</button></span>';
+  bar.hidden=false;
+  bar.innerHTML='<span>القائمة تعرض: <b>'+esc(lbl)+'</b> ('+n+')</span><button class="btn small" type="button" data-tr="clr">عرض الكل</button>';
+}
+function trApply(){trMark();renderList();renderPer()}
+function trPick(col){
+  const p={mode:trMode,start:col.dataset.s,end:col.dataset.e};
+  period=sameP(period,p.mode,p.start,p.end)?null:p;
+  trApply();
+}
+document.querySelectorAll('.tr-tab').forEach(b=>b.addEventListener('click',()=>{
+  trMode=b.dataset.m;trOff[trMode]=0;period=curPeriod(trMode);renderTrend();renderList();
+}));
+$('#wkPrev').addEventListener('click',()=>{trOff[trMode]--;renderTrend()});
+$('#wkNext').addEventListener('click',()=>{if(trOff[trMode]<0){trOff[trMode]++;renderTrend()}});
+$('#chDay').addEventListener('click',e=>{const c=e.target.closest('.col[data-s]');if(c)trPick(c)});
+$('#chDay').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const c=e.target.closest&&e.target.closest('.col[data-s]');if(c){e.preventDefault();trPick(c)}
+});
+['#trSel','#perBar'].forEach(q=>$(q).addEventListener('click',e=>{
+  const b=e.target.closest('[data-tr]');if(!b)return;
+  if(b.dataset.tr==='clr'){period=null;trApply()}
+  else{const t=document.querySelector('.tools');if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+}));
 function media(r){
   const b=photo(r,'before'),a=photo(r,'after');
   
@@ -524,20 +619,18 @@ function card(r){
     +'</footer></article>';
 }
 function renderList(){
-  const s=calc();
+  const base=rows.filter(inPer),s={total:base.length,done:base.filter(r=>r.status==='done').length};s.wip=s.total-s.done;
   $('#c-all').textContent=s.total;$('#c-done').textContent=s.done;$('#c-wip').textContent=s.wip;
   const q=query.trim().toLowerCase();
-  const list=sorted().filter(r=>(filter==='all'||r.status===filter)&&(!q||[r.name,r.problem,r.action,r.result].join(' ').toLowerCase().includes(q)));
+  const list=sorted().filter(r=>inPer(r)&&(filter==='all'||r.status===filter)&&(!q||[r.name,r.problem,r.action,r.result].join(' ').toLowerCase().includes(q)));
   const L=$('#list');
   if(!loaded){L.innerHTML='<div class="empty"><h3>جارٍ التحميل</h3><p>نجلب الإنجازات.</p></div>';return}
   if(loadError&&!rows.length){L.innerHTML='<div class="empty"><h3>تعذّر تحميل الإنجازات</h3><p>تحقق من الاتصال ثم أعد فتح الصفحة.</p></div>';return}
   if(!rows.length){L.innerHTML='<div class="empty"><h3>لا توجد إنجازات بعد</h3><p>'+(isAdmin()?'اضغط «إضافة إنجاز» لتسجيل أول إنجاز.':'ستظهر الإنجازات هنا قريبًا.')+'</p></div>';return}
-  L.innerHTML=list.length?list.map(card).join(''):'<div class="empty"><h3>لا توجد نتائج مطابقة</h3><p>غيّر عامل التصفية أو كلمة البحث.</p></div>';
+  L.innerHTML=list.length?list.map(card).join(''):'<div class="empty"><h3>'+(period?'لا توجد إنجازات في هذه الفترة':'لا توجد نتائج مطابقة')+'</h3><p>'+(period?'اضغط «عرض الكل» لإلغاء التحديد.':'غيّر عامل التصفية أو كلمة البحث.')+'</p></div>';
 }
-function render(){renderHead();renderKpis();renderCharts();renderDaily();renderList()}
+function render(){renderHead();renderKpis();renderCharts();renderTrend();renderList()}
 
-$('#wkPrev').addEventListener('click',()=>{weekOff--;renderDaily()});
-$('#wkNext').addEventListener('click',()=>{if(weekOff<0){weekOff++;renderDaily()}});
 /* ---------- list interactions ---------- */
 $('#list').addEventListener('input',e=>{
   if(e.target.matches('.cmp input'))e.target.closest('.cmp').style.setProperty('--p',e.target.value+'%');
