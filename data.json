@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796713635645,
+ "updatedAt": 1796715537597,
  "song": {
   "file": "media/song-mxceccvg.mp3",
   "title": "اسمع و اتونس ابو فلاح"
@@ -134,6 +134,21 @@
    "afterImg": "media/amxecwlgb0gdg-a-mxecwlp1.jpg",
    "createdAt": 1796713635643,
    "updatedAt": 1796713635643
+  },
+  {
+   "id": "amxee1eahgn4b",
+   "name": "اعاده تنضيم وجمع الايتمات",
+   "date": "2026-12-08",
+   "time": "10:38",
+   "hours": 0,
+   "status": "done",
+   "problem": "صعوبة الوصول",
+   "action": "إعادة التنظيم، إعادة التوزيع",
+   "result": "سهولة الوصول، توفير الوقت",
+   "beforeImg": "",
+   "afterImg": "media/amxee1eahgn4b-a-mxee1ejf.jpg",
+   "createdAt": 1796715537595,
+   "updatedAt": 1796715537595
   }
  ]
 }
