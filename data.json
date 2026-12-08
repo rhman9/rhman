@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796715618141,
+ "updatedAt": 1796720024828,
  "song": {
   "file": "media/song-mxceccvg.mp3",
   "title": "اسمع و اتونس ابو فلاح"
@@ -111,14 +111,14 @@
    "date": "2026-12-08",
    "time": "09:45",
    "hours": 0,
-   "status": "wip",
+   "status": "done",
    "problem": "تلف الغلاف",
    "action": "فرز وإعادة تغليف",
    "result": "اعاده تدويرها و ارسالها",
    "beforeImg": "media/amxec5jvy6oop-b-mxec5k4a.jpg",
-   "afterImg": "",
+   "afterImg": "media/amxec5jvy6oop-a-mxegplgp.jpg",
    "createdAt": 1796712372799,
-   "updatedAt": 1796712372799
+   "updatedAt": 1796720024827
   },
   {
    "id": "amxecwlgb0gdg",
