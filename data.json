@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796996297335,
+ "updatedAt": 1796996392570,
  "song": {
   "file": "media/song-mxgiy3f2.mp3",
   "title": "متحاسبنيش"
@@ -359,6 +359,21 @@
    "afterImg": "",
    "createdAt": 1796996297334,
    "updatedAt": 1796996297334
+  },
+  {
+   "id": "amxj18vidqky2",
+   "name": "ترتيب ايتمات",
+   "date": "2026-12-11",
+   "time": "16:38",
+   "hours": 0,
+   "status": "done",
+   "problem": "سوء الترتيب، تراكم المواد، اختلاط المواد، ازدحام الرفوف",
+   "action": "إعادة التنظيم، فرز وتصنيف المواد",
+   "result": "سهولة الوصول، تقليل الأخطاء، تقليل الخلط",
+   "beforeImg": "media/amxj18vidqky2-b-mxj18vxh.jpg",
+   "afterImg": "media/amxj18vidqky2-a-mxj18z3t.jpg",
+   "createdAt": 1796996392568,
+   "updatedAt": 1796996392568
   }
  ]
 }
