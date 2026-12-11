@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796995425506,
+ "updatedAt": 1796996297335,
  "song": {
   "file": "media/song-mxgiy3f2.mp3",
   "title": "متحاسبنيش"
@@ -344,6 +344,21 @@
    "afterImg": "media/amxj0o8hjj2l7-a-mxj0ocmy.jpg",
    "createdAt": 1796995425500,
    "updatedAt": 1796995425500
+  },
+  {
+   "id": "amxj172e43l9n",
+   "name": "تنضيم لوكيشن وترتيب ايتمات",
+   "date": "2026-12-11",
+   "time": "16:37",
+   "hours": 0,
+   "status": "wip",
+   "problem": "اختلاط المواد، سوء الترتيب",
+   "action": "إعادة التنظيم، فرز وتصنيف المواد",
+   "result": "سهولة الوصول، تقليل الأخطاء، تقليل الخلط",
+   "beforeImg": "media/amxj172e43l9n-b-mxj172oh.jpg",
+   "afterImg": "",
+   "createdAt": 1796996297334,
+   "updatedAt": 1796996297334
   }
  ]
 }
