@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796996450349,
+ "updatedAt": 1797021727071,
  "song": {
   "file": "media/song-mxgiy3f2.mp3",
   "title": "متحاسبنيش"
@@ -351,14 +351,14 @@
    "date": "2026-12-11",
    "time": "16:37",
    "hours": 0,
-   "status": "wip",
+   "status": "done",
    "problem": "اختلاط المواد، سوء الترتيب",
    "action": "إعادة التنظيم، فرز وتصنيف المواد",
    "result": "سهولة الوصول، تقليل الأخطاء، تقليل الخلط",
    "beforeImg": "media/amxj172e43l9n-b-mxj172oh.jpg",
    "afterImg": "media/amxj172e43l9n-a-mxj1aci0.jpg",
    "createdAt": 1796996297334,
-   "updatedAt": 1796996450349
+   "updatedAt": 1797021727071
   },
   {
    "id": "amxj18vidqky2",
