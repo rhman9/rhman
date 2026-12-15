@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": 1797355296155,
+ "updatedAt": 1797355528808,
  "songs": [
   {
    "file": "media/song-mxgiy3f2.mp3",
@@ -391,21 +391,7 @@
   ],
   "anchor": "2026-12-19",
   "first": "رحمن",
-  "leaves": [
-   {
-    "id": "lv-1797355278282",
-    "employee": "رحمن",
-    "date": "2026-12-15",
-    "note": "",
-    "status": "approved",
-    "suggestions": [
-     "بلال",
-     "جلال",
-     "أيمن"
-    ],
-    "replacement": "بلال"
-   }
-  ],
+  "leaves": [],
   "overrides": [
    {
     "date": "2026-12-15",
