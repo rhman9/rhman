@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": 1797367334287,
+ "updatedAt": 1797367353720,
  "songs": [
   {
    "file": "media/song-mxgiy3f2.mp3",
@@ -401,18 +401,6 @@
     "suggestions": [
      "جلال",
      "أيمن",
-     "بلال"
-    ]
-   },
-   {
-    "id": "lv-1797367334287",
-    "employee": "أيمن",
-    "date": "2026-12-15",
-    "note": "",
-    "status": "pending",
-    "suggestions": [
-     "رحمن",
-     "جلال",
      "بلال"
     ]
    }
