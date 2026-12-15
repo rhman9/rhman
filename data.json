@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": 1797370712912,
+ "updatedAt": 1797370736393,
  "songs": [
   {
    "file": "media/song-mxgiy3f2.mp3",
@@ -416,20 +416,7 @@
   "replacementCounts": {
    "بلال": 1
   },
-  "swaps": [
-   {
-    "id": "sw-1797370712911",
-    "a": "رحمن",
-    "b": "بلال",
-    "type": "same",
-    "dates": [
-     "2026-12-16"
-    ],
-    "note": "",
-    "status": "pending",
-    "createdAt": 1797370712911
-   }
-  ]
+  "swaps": []
  },
  "access": {
   "on": true,
