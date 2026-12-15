@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": 1797355278282,
+ "updatedAt": 1797355296155,
  "songs": [
   {
    "file": "media/song-mxgiy3f2.mp3",
@@ -397,16 +397,26 @@
     "employee": "رحمن",
     "date": "2026-12-15",
     "note": "",
-    "status": "pending",
+    "status": "approved",
     "suggestions": [
      "بلال",
      "جلال",
      "أيمن"
-    ]
+    ],
+    "replacement": "بلال"
    }
   ],
-  "overrides": [],
-  "replacementCounts": {}
+  "overrides": [
+   {
+    "date": "2026-12-15",
+    "original": "رحمن",
+    "replacement": "بلال",
+    "leaveId": "lv-1797355278282"
+   }
+  ],
+  "replacementCounts": {
+   "بلال": 1
+  }
  },
  "access": {
   "on": true,
