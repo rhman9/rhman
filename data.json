@@ -1,12 +1,6 @@
 {
  "version": 2,
- "updatedAt": 1797190899722,
- "access": {
-  "on": true,
-  "s": "49wrpyzx",
-  "h": "b67e644700433bc3383bcc25b9d8e15ed13eb2314ec4f11b3b044e1e812fe000",
-  "p": "99e95509ba0f9627aa055b78af457a7b195a7d8f971c07d437e339b7550b96c3"
- },
+ "updatedAt": 1797355278282,
  "songs": [
   {
    "file": "media/song-mxgiy3f2.mp3",
@@ -387,5 +381,37 @@
    "createdAt": 1796996392568,
    "updatedAt": 1796996392568
   }
- ]
+ ],
+ "shiftManager": {
+  "employees": [
+   "رحمن",
+   "بلال",
+   "جلال",
+   "أيمن"
+  ],
+  "anchor": "2026-12-19",
+  "first": "رحمن",
+  "leaves": [
+   {
+    "id": "lv-1797355278282",
+    "employee": "رحمن",
+    "date": "2026-12-15",
+    "note": "",
+    "status": "pending",
+    "suggestions": [
+     "بلال",
+     "جلال",
+     "أيمن"
+    ]
+   }
+  ],
+  "overrides": [],
+  "replacementCounts": {}
+ },
+ "access": {
+  "on": true,
+  "s": "49wrpyzx",
+  "h": "b67e644700433bc3383bcc25b9d8e15ed13eb2314ec4f11b3b044e1e812fe000",
+  "p": "99e95509ba0f9627aa055b78af457a7b195a7d8f971c07d437e339b7550b96c3"
+ }
 }
