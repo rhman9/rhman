@@ -940,7 +940,7 @@ function parseD(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new 
 function fmtD(s){const d=parseD(s);return d?dfLong.format(d):'—'}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},4200)}
-function pubUrl(p){return /^(https?:|data:|blob:)/.test(p)?p:String(window.SUPA_URL).replace(/\/$/,'')+'/storage/v1/object/public/media/'+p.split('/').map(encodeURIComponent).join('/')}
+function pubUrl(p){return /^(https?:|data:|blob:|media\/)/.test(p)?p:String(window.SUPA_URL).replace(/\/$/,'')+'/storage/v1/object/public/media/'+p.split('/').map(encodeURIComponent).join('/')}
 function photo(r,kind){const p=r[kind+'Img']||'';return p?(localUrls[p]||pubUrl(p)):''}
 
 /* ---------- derived data ---------- */
